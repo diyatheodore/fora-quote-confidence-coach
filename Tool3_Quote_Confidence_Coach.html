@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quote Confidence Coach · Fora</title>
+<style>
+  :root {
+    --ink: #1C1917;
+    --ink-soft: #44403C;
+    --stone: #78716C;
+    --bone: #E7E5E4;
+    --paper: #FAF7F2;
+    --shell: #F5F1EB;
+    --white: #FFFFFF;
+    --burnt: #C2410C;
+    --burnt-soft: #FED7AA;
+    --terra: #E97451;
+    --moss: #4D7C0F;
+    --moss-soft: #ECFCCB;
+    --sky: #0E7490;
+    --sky-soft: #CFFAFE;
+    --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04), 0 0 0 1px rgba(28, 25, 23, 0.06);
+    --shadow-md: 0 6px 24px rgba(28, 25, 23, 0.08), 0 0 0 1px rgba(28, 25, 23, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .serif { font-family: 'Georgia', 'Times New Roman', serif; }
+
+  /* Top brand bar */
+  .top {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 32px;
+    overflow: hidden;
+    border-bottom: 1px solid #000;
+  }
+  .top .logo {
+    float: left;
+    font-family: 'Georgia', serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .top .logo .dot { color: var(--burnt); }
+  .top .breadcrumbs {
+    float: left;
+    margin-left: 24px;
+    line-height: 28px;
+    font-size: 13px;
+    opacity: 0.6;
+  }
+  .top .breadcrumbs .here { color: var(--burnt-soft); opacity: 1; }
+  .top .ai-badge {
+    float: right;
+    background: var(--burnt);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Main shell */
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 36px 32px 80px;
+  }
+  .header { margin-bottom: 32px; }
+  .header .kicker {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 11px;
+    color: var(--burnt);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'Georgia', serif;
+    font-size: 42px;
+    font-weight: 400;
+    letter-spacing: -0.6px;
+    line-height: 1.1;
+  }
+  .header h1 .em { font-style: italic; color: var(--burnt); }
+  .header .lede {
+    margin-top: 12px;
+    color: var(--ink-soft);
+    font-size: 16px;
+    max-width: 680px;
+  }
+
+  /* Layout grid */
+  .layout { width: 100%; overflow: hidden; }
+  .left { float: left; width: 39%; }
+  .right { float: right; width: 58%; }
+
+  /* Input panel (left) */
+  .panel {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--bone);
+  }
+  .panel-label {
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--stone);
+    margin-bottom: 14px;
+  }
+  .panel h2 {
+    font-family: 'Georgia', serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+  .panel .sub {
+    color: var(--stone);
+    font-size: 13.5px;
+    margin-bottom: 22px;
+  }
+
+  /* Form fields */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--bone);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--burnt);
+    background: var(--white);
+  }
+  .field textarea { resize: vertical; min-height: 70px; }
+
+  .row { overflow: hidden; margin-bottom: 16px; }
+  .row .field { float: left; width: 48%; margin-bottom: 0; }
+  .row .field:last-child { float: right; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 13px 18px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: inherit;
+    margin-top: 8px;
+  }
+  .submit-btn:hover { background: var(--burnt); }
+
+  /* Examples */
+  .examples {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--bone);
+  }
+  .examples-label {
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--stone);
+    margin-bottom: 10px;
+  }
+  .ex-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--shell);
+    border: 1px solid var(--bone);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .ex-btn:hover {
+    background: var(--burnt-soft);
+    border-color: var(--burnt);
+    color: var(--ink);
+  }
+  .ex-btn .em { color: var(--burnt); font-weight: 700; }
+
+  /* Right panel — response */
+  .response-shell {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--bone);
+    min-height: 560px;
+    overflow: hidden;
+  }
+  .response-header {
+    padding: 18px 26px;
+    background: linear-gradient(135deg, var(--ink) 0%, #2D2926 100%);
+    color: var(--paper);
+    overflow: hidden;
+  }
+  .response-header .title {
+    float: left;
+    font-family: 'Georgia', serif;
+    font-size: 17px;
+    font-style: italic;
+  }
+  .response-header .ai-tag {
+    float: right;
+    background: rgba(255,255,255,0.1);
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--burnt-soft);
+  }
+
+  .response-body { padding: 26px; }
+
+  /* Empty state */
+  .empty-state {
+    padding: 60px 26px;
+    text-align: center;
+    color: var(--stone);
+  }
+  .empty-state .icon {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: var(--shell);
+    color: var(--burnt);
+    margin: 0 auto 16px;
+    line-height: 60px;
+    font-size: 28px;
+    font-family: 'Georgia', serif;
+    font-style: italic;
+  }
+  .empty-state h3 {
+    font-family: 'Georgia', serif;
+    font-size: 22px;
+    color: var(--ink);
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+  .empty-state p { font-size: 14px; max-width: 420px; margin: 0 auto; }
+
+  /* Loaded response */
+  .resp-section { margin-bottom: 22px; }
+  .resp-section:last-child { margin-bottom: 0; }
+  .resp-section .label {
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--burnt);
+    margin-bottom: 8px;
+  }
+  .resp-section h3 {
+    font-family: 'Georgia', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: -0.2px;
+  }
+  .resp-section p {
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* Big numbers row */
+  .numbers {
+    overflow: hidden;
+    margin: 0 -8px 4px;
+  }
+  .num-card {
+    float: left;
+    width: 33.33%;
+    padding: 0 8px;
+  }
+  .num-card .inner {
+    background: var(--shell);
+    border-radius: 10px;
+    padding: 16px;
+    border-left: 3px solid var(--burnt);
+  }
+  .num-card .num-label {
+    text-transform: uppercase;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--stone);
+    margin-bottom: 6px;
+  }
+  .num-card .num-val {
+    font-family: 'Georgia', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .num-card .num-val .small { font-size: 14px; color: var(--stone); }
+  .num-card .num-note {
+    font-size: 11.5px;
+    color: var(--stone);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  /* Reasoning callout */
+  .reasoning {
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 18px;
+    border-left: 3px solid var(--ink);
+  }
+  .reasoning .label { color: var(--ink); }
+  .reasoning ul { margin: 8px 0 0 0; padding: 0 0 0 18px; }
+  .reasoning li {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    line-height: 1.55;
+  }
+  .reasoning li strong { color: var(--ink); }
+
+  /* Confidence anchor box */
+  .anchor {
+    background: var(--moss-soft);
+    border-radius: 10px;
+    padding: 18px;
+    border-left: 3px solid var(--moss);
+  }
+  .anchor .label { color: var(--moss); }
+  .anchor blockquote {
+    font-family: 'Georgia', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.55;
+    margin-top: 6px;
+  }
+
+  /* Benchmarks */
+  .bench {
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .bench-row {
+    overflow: hidden;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--bone);
+    font-size: 13px;
+  }
+  .bench-row:last-child { border-bottom: none; }
+  .bench-row .name { float: left; color: var(--ink-soft); }
+  .bench-row .val { float: right; color: var(--ink); font-weight: 600; }
+
+  /* Footer prototype banner */
+  .proto-banner {
+    margin-top: 32px;
+    padding: 14px 18px;
+    background: rgba(194, 65, 12, 0.08);
+    border: 1px dashed var(--burnt);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--burnt);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* Loader animation */
+  .thinking {
+    padding: 60px 26px;
+    text-align: center;
+  }
+  .dots { display: inline-block; }
+  .dots span {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--burnt);
+    border-radius: 50%;
+    margin: 0 3px;
+    animation: bounce 1.4s ease-in-out infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+  .thinking p {
+    margin-top: 16px;
+    font-style: italic;
+    color: var(--stone);
+    font-family: 'Georgia', serif;
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="logo">fora<span class="dot">.</span></span>
+  <span class="breadcrumbs">Compass &nbsp;›&nbsp; Resources &nbsp;›&nbsp; <span class="here">Quote Coach</span></span>
+  <span class="ai-badge">AI · Powered by Claude</span>
+</div>
+
+<main class="page">
+
+  <header class="header">
+    <div class="kicker">Tool 3 · Quote Confidence Coach</div>
+    <h1>Quote like you've done this <span class="em">a hundred times.</span></h1>
+    <p class="lede">
+      Tell me about the trip. I'll show you the expected commission, whether to add a planning
+      fee, and how to explain your value — so you can quote with confidence and keep the
+      client conversation transparent.
+    </p>
+  </header>
+
+  <div class="layout">
+
+    <!-- LEFT: Input -->
+    <div class="left">
+      <div class="panel">
+        <div class="panel-label">Trip Details</div>
+        <h2>Tell me about it.</h2>
+        <p class="sub">The more specific you are, the better the guidance.</p>
+
+        <div class="field">
+          <label>Destination</label>
+          <input type="text" value="Santorini, Greece" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Nights</label>
+            <input type="text" value="10" />
+          </div>
+          <div class="field">
+            <label>Travelers</label>
+            <input type="text" value="2 adults" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Travel Style</label>
+          <select>
+            <option>Mid-range / boutique</option>
+            <option>Luxury</option>
+            <option>Value-focused</option>
+            <option>Ultra-luxury</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Approx. Trip Cost</label>
+            <input type="text" value="$8,500 USD" />
+          </div>
+          <div class="field">
+            <label>Trip Type</label>
+            <select>
+              <option>Honeymoon</option>
+              <option>Family vacation</option>
+              <option>Anniversary</option>
+              <option>Solo</option>
+              <option>Friends group</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Anything else I should know?</label>
+          <textarea>First trip with this client (referred by a friend). They've mentioned price-sensitivity.</textarea>
+        </div>
+
+        <button class="submit-btn">Get quote guidance →</button>
+
+        <div class="examples">
+          <div class="examples-label">Or try an example</div>
+          <button class="ex-btn"><span class="em">Family of 4 →</span> Disney World, 5 nights, value-focused</button>
+          <button class="ex-btn"><span class="em">Solo business →</span> Tokyo, 4 nights, luxury hotels</button>
+          <button class="ex-btn"><span class="em">Anniversary →</span> Italian coast, 12 nights, ultra-luxury</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Response -->
+    <div class="right">
+      <div class="response-shell">
+
+        <div class="response-header">
+          <span class="title">Quote for: Santorini honeymoon, 10 nights</span>
+          <span class="ai-tag">Sample Response · Illustrative</span>
+        </div>
+
+        <div class="response-body">
+
+          <!-- Big numbers -->
+          <div class="resp-section">
+            <div class="numbers">
+              <div class="num-card">
+                <div class="inner">
+                  <div class="num-label">Expected Commission</div>
+                  <div class="num-val">10–13<span class="small">%</span></div>
+                  <div class="num-note">supplier-paid, on hotel + tours</div>
+                </div>
+              </div>
+              <div class="num-card">
+                <div class="inner">
+                  <div class="num-label">Planning Fee</div>
+                  <div class="num-val">$200<span class="small">–$350</span></div>
+                  <div class="num-note">if you do custom itinerary work</div>
+                </div>
+              </div>
+              <div class="num-card">
+                <div class="inner">
+                  <div class="num-label">Est. Take-Home</div>
+                  <div class="num-val">$1,050<span class="small">–$1,400</span></div>
+                  <div class="num-note">commission + planning fee</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reasoning -->
+          <div class="resp-section">
+            <div class="reasoning">
+              <div class="label">Why these numbers</div>
+              <ul>
+                <li><strong>Commission baseline:</strong> Most boutique Greek hotels in Fora's preferred-partner network pay 10–12% commission directly to you. A few (especially family-run) pay closer to 8% but offer perks (upgrades, late checkout) that make up the gap for your client.</li>
+                <li><strong>Planning fee, not markup:</strong> Honeymoons take 8–12 hours of custom itinerary work regardless of trip size. A flat $250 planning fee covers that time. The hotel and ground costs themselves stay at the supplier's price — no markup to the client.</li>
+                <li><strong>What to say if they ask:</strong> "Hotels pay me a commission directly so my advice is aligned with you, not them. The planning fee is what makes the custom work possible." Transparent and accurate.</li>
+                <li><strong>What you're <em>not</em> charging:</strong> Don't add anything to flights — most airlines pay zero commission and a markup there reads as nickel-and-diming. Don't charge for a simple hotel-only booking either; that's what the commission covers.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Confidence Anchor -->
+          <div class="resp-section">
+            <div class="anchor">
+              <div class="label">If they ask "why a planning fee?"</div>
+              <blockquote>
+                "Totally fair to ask. The hotels and tours don't cost you more by booking through me —
+                the suppliers pay me a commission directly. The planning fee covers the custom work:
+                vetting properties, building the itinerary, and being on call if anything comes up
+                while you're there. Think of it as: hotels pay me to bring them clients, you pay me
+                to be <em>your</em> advisor."
+              </blockquote>
+            </div>
+          </div>
+
+          <!-- Benchmarks -->
+          <div class="resp-section">
+            <div class="label">How peers quote similar trips  ·  Illustrative</div>
+            <div class="bench">
+              <div class="bench-row"><span class="name">Greece honeymoons (10–12 nights)</span><span class="val">~11% avg commission</span></div>
+              <div class="bench-row"><span class="name">Average planning fee, similar trips</span><span class="val">~$245</span></div>
+              <div class="bench-row"><span class="name">Top quartile take-home, similar trips</span><span class="val">~$1,520</span></div>
+            </div>
+            <div style="margin-top:10px; font-size:11px; color:var(--stone); font-style:italic;">Production version would surface live peer benchmarks from anonymized booking data.</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="proto-banner">
+        <strong>Prototype · Tool 3 of 3.</strong> The Coach calls Claude under the hood with the trip
+        details + Fora's commission data + the advisor's segment. Output is structured (commission
+        range, planning fee guidance, anchor script) so it's consistent at scale. Targets the 10%
+        pricing-confidence barrier — and meaningfully reduces reactive support volume on quote questions.
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+</body>
+</html>
